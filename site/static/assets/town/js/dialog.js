@@ -23,18 +23,28 @@
 // Asgeir ('asgeir') is a townsperson of his own, separate from the builder. His day is in cast.js:
 // café, post office, desk, the bench, a walk, the workshop window, kiosk, railing, a bench, home.
 
+import { day } from './time.js';
+
 export const PHASES = ['dawn', 'morning', 'midday', 'afternoon', 'golden', 'sunset', 'blue', 'night', 'late'];
 
-// Hour boundaries, chosen so the evening phases line up with the sky in time.js
-// (golden hour ends about 19:37, sunset about 20:00, blue hour about 20:42).
+// Hour boundaries for the stylised day in time.js (sunrise 06:15, sunset 19:45). On a real day the
+// sun's phases move with sunrise and sunset; the clock's own (midday, afternoon, late) stay put.
 const PHASE_STARTS = [[0, 'late'], [5, 'dawn'], [7, 'morning'], [11.5, 'midday'], [14.5, 'afternoon'],
   [18, 'golden'], [19.5, 'sunset'], [20.1, 'blue'], [20.9, 'night']];
 
-/** The dialog phase for an hour of the day (0..24, wraps). */
-export function phaseOf(hour) {
+function phaseStarts({ rise, set } = {}) {
+  if (rise == null || set == null) return PHASE_STARTS;   // midnight sun or polar night: a plain clock
+  const c = (x, a = 0, b = 24) => Math.min(b, Math.max(a, x));
+  const morning = c(rise + 0.75), golden = c(set - 1.75);
+  return [[0, 'late'], [c(rise - 1.25), 'dawn'], [morning, 'morning'], [c(11.5, morning, golden), 'midday'],
+    [c(14.5, morning, golden), 'afternoon'], [golden, 'golden'], [c(set - 0.25), 'sunset'], [c(set + 0.35), 'blue'], [c(set + 1.15), 'night']];
+}
+
+/** The dialog phase for an hour of the day (0..24, wraps), with today's sun where the visitor is. */
+export function phaseOf(hour, sun = day()) {
   const h = (((+hour || 0) % 24) + 24) % 24;
   let p = 'late';
-  for (const [start, name] of PHASE_STARTS) if (h >= start) p = name;
+  for (const [start, name] of phaseStarts(sun)) if (h >= start) p = name;
   return p;
 }
 

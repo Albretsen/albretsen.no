@@ -4,6 +4,7 @@
 //   /api/events       latest product events (GET) and ingestion (POST, bearer key)
 //   /api/events/socket live events over a hibernating WebSocket
 //   /api/figures      live product figures (GET) and updates (POST, bearer key)
+//   /api/where        roughly where the visitor is (Cloudflare's IP location), for Living Town's sun
 //   Accept: text/markdown  → the page's Markdown twin
 //   Server-Timing on every response
 
@@ -23,6 +24,7 @@ export default {
     const url = new URL(req.url)
     let res: Response
     if (url.pathname === '/mcp') res = await mcp(req, env)
+    else if (url.pathname === '/api/where') res = where(req)
     else if (url.pathname.startsWith('/api/events') || url.pathname === '/api/figures') res = await feedStub(env).fetch(req)
     else if (wantsMarkdown(req, url)) res = await markdownTwin(url, env)
     else res = await env.ASSETS.fetch(req)
@@ -30,6 +32,14 @@ export default {
     if (res.status !== 101) out.headers.append('Server-Timing', `worker;dur=${Date.now() - t0}`)
     return res.status === 101 ? res : out
   },
+}
+
+// City-level at best, and only ever sent back to the visitor it describes.
+export function where(req: Request): Response {
+  const cf = (req as any).cf ?? {}
+  const lat = parseFloat(cf.latitude), lon = parseFloat(cf.longitude)
+  const body = Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon, tz: cf.timezone ?? null, city: cf.city ?? null } : {}
+  return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store' } })
 }
 
 const feedStub = (env: Env) => env.FEED.get(env.FEED.idFromName('feed'))

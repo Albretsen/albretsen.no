@@ -3,7 +3,7 @@
 // The page paints a still poster first. The clock works straight away; the town loads
 // after first paint and fades in over the poster.
 import { content, dialogUrl, SOUNDS } from './content.js';
-import { elevation, osloHour, fmtHour, phase, wrap24, SUNRISE, SUNSET } from './time.js';
+import { elevation, localHour, fmtHour, phase, wrap24, day, setPlace, getPlace } from './time.js';
 import { createFigures, openSocket } from './figures.js';
 import { readMs, replyDelay } from './pace.js';
 
@@ -14,12 +14,29 @@ const $ = (id) => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
 // ------------------------------------------------------------------ the clock
+// The sun is the real one where the visitor is. ?lat=..&lon=.. (and &tz=) puts it somewhere else;
+// a screenshot (?shot) without them gets the stylised day, so it looks the same every day.
+const PLACE_KEY = 'town-place';
+if (Q.has('lat') && Q.has('lon')) setPlace({ lat: Q.get('lat'), lon: Q.get('lon'), tz: Q.get('tz'), city: Q.get('city') });
+else if (SHOT) setPlace(null);
+else {
+  try { const p = JSON.parse(store.get(PLACE_KEY)); if (p) setPlace({ ...p, tz: undefined }); } catch {}
+  fetch('/api/where').then((r) => (r.ok ? r.json() : null)).then((p) => {
+    if (!p || !Number.isFinite(p.lat) || !Number.isFinite(p.lon)) return;
+    const was = getPlace();
+    setPlace({ ...p, tz: undefined });   // the clock stays on this device's time zone
+    store.set(PLACE_KEY, JSON.stringify(getPlace()));
+    if (was && Math.abs(was.lat - p.lat) < 0.5 && Math.abs(was.lon - p.lon) < 0.5) return;
+    buildDial();
+    if (clock.live) clock.hour = localHour();
+  }).catch(() => {});
+}
 // ?t=19.45 or ?hour=19.45 (or ?hour=19:27) fixes the clock for a review link
 const HOUR_Q = Q.get('t') ?? Q.get('hour');
 const fixedHour = HOUR_Q == null ? null : HOUR_Q.includes(':') ? +HOUR_Q.split(':')[0] + (+HOUR_Q.split(':')[1] || 0) / 60 : +HOUR_Q;
 const clock = {
   live: !Number.isFinite(fixedHour),
-  hour: Number.isFinite(fixedHour) ? wrap24(fixedHour) : osloHour(),
+  hour: Number.isFinite(fixedHour) ? wrap24(fixedHour) : localHour(),
   tween: null,
   hurryUntil: 0,
 };
@@ -27,7 +44,8 @@ function hurry(sec = 2.5) { clock.hurryUntil = performance.now() + sec * 1000; }
 
 const dial = $('dial'), sunEl = $('dial-sun');
 const X = (h) => (h / 24) * 480;
-const Y = (e) => (e >= 0 ? 58 - e * (44 / 48) : 58 - e * (22 / 32));
+// the arc is scaled to today's highest sun, so a low winter sun still reads as a day
+const Y = (e) => (e >= 0 ? 58 - e * (44 / Math.max(20, day().peak)) : 58 - Math.max(e, -32) * (22 / 32));
 
 // sky colours along the day for the dial band (sRGB lerp is fine at this size)
 const KEYS = [-18, -10, -6, -2.5, 0.5, 4, 9, 18, 40];
@@ -39,9 +57,13 @@ function bandAt(e) {
   const a = hex(BAND[i]), b = hex(BAND[i + 1]);
   return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(',')})`;
 }
-(function buildDial() {
+// the dial and the jump-to chips, for today's sun
+let dialDay = '';
+function buildDial() {
+  dialDay = day().key;
   const svg = $('dial-svg');
   const grad = svg.querySelector('#dial-sky');
+  grad.replaceChildren();
   for (let h = 0; h <= 24; h += 0.5) {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
     s.setAttribute('offset', (h / 24).toFixed(4)); s.setAttribute('stop-color', bandAt(elevation(h)));
@@ -51,15 +73,24 @@ function bandAt(e) {
   for (let h = 0; h <= 24.001; h += 0.25) d += (h ? 'L' : 'M') + X(h).toFixed(1) + ' ' + Y(elevation(h)).toFixed(1) + ' ';
   $('dial-arc').setAttribute('d', d);
   const ticks = $('dial-ticks');
+  ticks.replaceChildren();
   for (const h of [0, 6, 12, 18]) {
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     t.setAttribute('x', X(h) + 6); t.setAttribute('y', 78); t.textContent = String(h).padStart(2, '0');
     ticks.appendChild(t);
   }
-})();
+  const { set } = day(), at = (sel) => document.querySelector(`.chips button[data-chip="${sel}"]`);
+  if (set != null) {
+    at('golden')?.setAttribute('data-h', String(wrap24(set - 0.5)));
+    at('blue')?.setAttribute('data-h', String(wrap24(set + 0.5)));
+    at('night')?.setAttribute('data-h', String(Math.max(23.3, set + 1.6) % 24));
+  }
+}
+buildDial();
 
 function renderClock() {
   const h = clock.hour, e = elevation(h);
+  if (day().key !== dialDay) buildDial();   // past midnight: tomorrow's sun
   $('clock-time').textContent = fmtHour(h);
   $('clock-phase').textContent = phase(h);
   sunEl.style.left = (X(h) / 480 * 100) + '%';
@@ -68,15 +99,20 @@ function renderClock() {
   dial.setAttribute('aria-valuenow', h.toFixed(2));
   dial.setAttribute('aria-valuetext', `${fmtHour(h)}, ${phase(h).toLowerCase()}`);
   $('live').setAttribute('aria-pressed', String(clock.live));
-  $('live-label').textContent = clock.live ? 'Oslo time' : `Back to now · ${fmtHour(osloHour())}`;
+  $('live-label').textContent = clock.live ? placeLabel() : `Back to now · ${fmtHour(localHour())}`;
   document.querySelectorAll('.chips button').forEach((b) => b.removeAttribute('aria-current'));
   // around sunset the sea view is the best seat in town: say so
-  const evening = wrap24(h) > 15 && e > -5 && e < 14;
+  const evening = wrap24(h) > day().noon + 1 && e > -5 && e < 14;
   const sea = $('sea');
   if (sea.classList.contains('golden') !== evening) {
     sea.classList.toggle('golden', evening);
     $('sea-label').textContent = evening ? 'Watch the sunset' : 'Look out to sea';
   }
+}
+
+function placeLabel() {
+  const p = getPlace();
+  return p?.city ? `${p.city} time` : p ? 'Your time' : 'Oslo time';
 }
 
 function setManual(h) {
@@ -120,7 +156,7 @@ dial.addEventListener('keydown', (e) => {
   e.preventDefault();
 });
 document.querySelectorAll('.chips button').forEach((b) => b.addEventListener('click', () => { glideTo(+b.dataset.h); coachStep('time'); }));
-$('live').addEventListener('click', () => { if (!clock.live) glideTo(osloHour(), { live: true }); });
+$('live').addEventListener('click', () => { if (!clock.live) glideTo(localHour(), { live: true }); });
 
 function tickClock(dt) {
   if (clock.tween) {
@@ -130,7 +166,7 @@ function tickClock(dt) {
     clock.hour = wrap24(tw.from + (tw.to - tw.from) * k);
     if (tw.t >= 1) { clock.tween = null; if (tw.live) clock.live = true; }
   } else if (clock.live) {
-    clock.hour = osloHour();
+    clock.hour = localHour();
   } else {
     clock.hour = wrap24(clock.hour + dt / 3600);
   }

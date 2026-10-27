@@ -1,7 +1,7 @@
 // Tests the Worker's MCP handler, event cleaning and live figures without Cloudflare: node scripts/test/worker.test.ts
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { mcp, clean, cleanFigure, figureText, Feed } from '../../worker/index.ts'
+import { mcp, clean, cleanFigure, figureText, Feed, where } from '../../worker/index.ts'
 
 const dist = new URL('../../dist/', import.meta.url)
 const env: any = { ASSETS: { fetch: async (r: Request | string) => { const u = new URL(typeof r === 'string' ? r : r.url); try { return new Response(await readFile(new URL('.' + u.pathname, dist))) } catch { return new Response('nf', { status: 404 }) } } } }
@@ -65,4 +65,13 @@ console.log('worker tests passed')
   const s = new Map<string, any>([['figures', { 'mcp-emails': { label: 'MRR', value: 11076.8, unit: 'NOK', updated: 'x' } }]])
   const f = new Feed({ storage: { get: async (k: string) => s.get(k), put: async (k: string, v: any) => { s.set(k, v) } }, acceptWebSocket() {}, getWebSockets: () => [] } as any, env as any)
   assert.deepEqual(((await (await f.fetch(new Request('https://albretsen.no/api/figures'))).json()) as any).figures, {})
+}
+
+// /api/where: the visitor's rough location for Living Town's sun, never cached
+{
+  const req = Object.assign(new Request('https://albretsen.no/api/where'), { cf: { latitude: '40.71', longitude: '-74.01', timezone: 'America/New_York', city: 'New York', asn: 1 } })
+  const r = where(req)
+  assert.equal(r.headers.get('cache-control'), 'private, no-store')
+  assert.deepEqual(await r.json(), { lat: 40.71, lon: -74.01, tz: 'America/New_York', city: 'New York' })
+  assert.deepEqual(await where(new Request('https://albretsen.no/api/where')).json(), {})
 }

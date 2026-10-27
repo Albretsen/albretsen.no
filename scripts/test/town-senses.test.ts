@@ -4,7 +4,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Senses, crossed, nextAct, PLACES } from '../../site/static/assets/town/js/senses.js';
 import { extendReact, pickReactive, REACT } from '../../site/static/assets/town/js/dialog.js';
+import { setPlace } from '../../site/static/assets/town/js/time.js';
 import { CAST } from '../../site/static/assets/town/js/cast.js';
+
+// the lines are written for the stylised day (sunrise 06:15, sunset 19:45), not today's real sun
+setPlace(null);
 
 const person = (id, x, z, o: any = {}) => ({ id, def: { name: id, model: 'x', day: CAST.find((c) => c.id === id)?.day }, pos: { x, z }, state: 'perform', act: { act: 'spot', spot: 'bench:1:0' }, speed: 0, opacity: 1, ...o });
 const seeded = (seed = 1) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; }; };

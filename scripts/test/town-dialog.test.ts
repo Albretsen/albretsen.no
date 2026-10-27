@@ -3,6 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DIALOG, EXCHANGES, PHASES, phaseOf, activityOf, pick, REF_RATE } from '../../site/static/assets/town/js/dialog.js';
 import { CAST, EXTRAS } from '../../site/static/assets/town/js/cast.js';
+import { setPlace } from '../../site/static/assets/town/js/time.js';
+
+// the lines are written for the stylised day (sunrise 06:15, sunset 19:45), not today's real sun
+setPlace(null);
 
 const MAIN = ['ines', 'marcel', 'henri', 'odile', 'yusuf', 'lucie', 'leo', 'camille', 'theo', 'builder', 'asgeir'];
 const PHASE_HOUR = { dawn: 6, morning: 9, midday: 12.5, afternoon: 16, golden: 18.7, sunset: 19.7, blue: 20.5, night: 22, late: 1 };
@@ -136,6 +140,14 @@ test('phases and activities map from the clock and the cast', () => {
   assert.equal(phaseOf(23), 'night');
   assert.equal(phaseOf(0.75), 'late');
   assert.equal(phaseOf(24 + 9), 'morning');
+  // a short Oslo day in late October: the evening comes early, midday stays at noon
+  const oslo = { rise: 7.42, set: 16.57 };
+  assert.equal(phaseOf(12, oslo), 'midday');
+  assert.equal(phaseOf(15.2, oslo), 'golden');
+  assert.equal(phaseOf(16.6, oslo), 'sunset');
+  assert.equal(phaseOf(17.2, oslo), 'blue');
+  assert.equal(phaseOf(19, oslo), 'night');
+  assert.equal(phaseOf(12, { rise: null, set: null }), 'midday');
   for (const p of [...CAST, ...EXTRAS]) {
     for (const [, act] of p.day) assert.ok(ACTIVITIES.includes(activityOf(act)), `${p.id} ${JSON.stringify(act)}`);
   }

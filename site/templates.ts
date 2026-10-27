@@ -181,9 +181,9 @@ const HUD = `<div class="loader" id="loader" hidden>
       <div class="chips" role="group" aria-label="Jump to">
         <button type="button" data-h="7.4">Morning</button>
         <button type="button" data-h="12.6">Noon</button>
-        <button type="button" data-h="19.25">Golden hour</button>
-        <button type="button" data-h="20.25">Blue hour</button>
-        <button type="button" data-h="23.3">Night</button>
+        <button type="button" data-h="19.25" data-chip="golden">Golden hour</button>
+        <button type="button" data-h="20.25" data-chip="blue">Blue hour</button>
+        <button type="button" data-h="23.3" data-chip="night">Night</button>
       </div>
     </div>
 

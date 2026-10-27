@@ -5,6 +5,7 @@
 import { content, dialogUrl, SOUNDS } from './content.js';
 import { elevation, osloHour, fmtHour, phase, wrap24, SUNRISE, SUNSET } from './time.js';
 import { createFigures, openSocket } from './figures.js';
+import { readMs, replyDelay } from './pace.js';
 
 const Q = new URLSearchParams(location.search);
 const SHOT = Q.get('shot');                 // 'poster' hides the UI; any value skips fades and the intro
@@ -488,7 +489,7 @@ function makeBubble(sp, text, { think = false, soft = false, until } = {}) {
   el.append(name, document.createTextNode(text));
   el.style.visibility = 'hidden';
   tagsEl.append(el);
-  const b = { el, sp, p: sp.p, soft, until: until ?? performance.now() + Math.max(4500, text.length * 70) };
+  const b = { el, sp, p: sp.p, text, soft, until: until ?? performance.now() + readMs(text) };
   bubbles.push(b);
   return b;
 }
@@ -507,10 +508,10 @@ function scheduleReply(T, by, reply, first, soft) {
     if (!bubbles.includes(first) || bubbles.length >= 2) return;
     const sp = speakerOf(T, reply.id, by);
     if (!sp || sp.gone()) return;
-    const b = makeBubble(sp, reply.text, { soft, until: first.until === Infinity ? Infinity : performance.now() + Math.max(4500, reply.text.length * 75) });
+    const b = makeBubble(sp, reply.text, { soft, until: first.until === Infinity ? Infinity : performance.now() + readMs(reply.text) });
     b.pairedWith = first;
     first.until = Math.max(first.until, b.until - 1200);
-  }, soft ? 2000 : 1500);
+  }, replyDelay(first.text, soft));
 }
 
 let showFor = null;
@@ -582,9 +583,10 @@ function ambientChat(T, now) {
   const said = lineFor(T, who);
   if (!said) return;
   chat.last = who;
-  const b = makeBubble(speakerOf(T, said.speaker || who.id, who), said.text, { soft: true, think: !said.speaker && !said.reply && speechKind(who) === 'think', until: now + Math.max(4800, said.text.length * 75) });
+  const b = makeBubble(speakerOf(T, said.speaker || who.id, who), said.text, { soft: true, think: !said.speaker && !said.reply && speechKind(who) === 'think', until: now + readMs(said.text) });
   if (said.reply) scheduleReply(T, who, said.reply, b, true);
-  chat.next = Math.max(chat.next, b.until + 2200 + (said.reply ? 3800 : 0));
+  const end = said.reply ? Math.max(b.until, now + replyDelay(said.text, true) + readMs(said.reply.text)) : b.until;
+  chat.next = Math.max(chat.next, end + 2200);
 }
 
 function focusPerson(T, p, instant = false) {

@@ -200,3 +200,17 @@ test('the full dialog banks are valid and load into the picker', async () => {
   const recent = new Set()
   for (let i = 0; i < 300; i++) assert.ok(pk('henri', { hour: 16.4, activity: 'bench', recent })?.text)
 })
+
+test('a line stays up for as long as it takes to read calmly', async () => {
+  const { readMs, replyDelay, MIN, MAX } = await import('../../site/static/assets/town/js/pace.js');
+  const short = readMs('Bonjour.');
+  const mid = readMs('Léo waved at me from the railing! With both arms!');
+  const long = readMs('Voilà, Biscuit. One biscuit for Biscuit. The joke never gets old.');
+  assert.equal(short, MIN);
+  assert.ok(mid > 5500 && mid < 8000, `mid ${mid}`);
+  assert.ok(long > mid, 'more words and stops hold longer');
+  // punctuation alone buys a breath
+  assert.ok(readMs('Yes. Then the sea. Then bed.') > readMs('yes then the sea then bed'));
+  assert.equal(readMs('word '.repeat(200)), MAX);
+  assert.ok(replyDelay('Léo waved at me from the railing! With both arms!') >= 1800);
+});

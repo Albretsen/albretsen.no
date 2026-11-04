@@ -1,6 +1,7 @@
 // Living Town: the clock and the sun.
-// The clock is the visitor's own, and the sun is the real sun where they are: the Worker
-// tells the page roughly where that is (/api/where), and until it does the sun is Oslo's.
+// The clock is the visitor's own, and the sun keeps the real sunrise and sunset where they are:
+// the Worker tells the page roughly where that is (/api/where), and until it does it is Oslo's.
+// The sun's path across the town is always the stylised one; only its timing is real.
 // setPlace(null) switches to the old stylised day (sunrise 06:15, sunset 19:45), which
 // screenshots use so a review link looks the same every day.
 
@@ -68,7 +69,8 @@ export function day() {
       if (a < 0 && rise == null) rise = lo; else if (a >= 0) set = lo;
     }
   }
-  today = { key: m.key, utc0: m.utc0, rise, set, noon, peak, checkAt: Date.now() + 6e4 };
+  // the drawn sun keeps the stylised arc (see elevation), so its peak is the stylised one
+  today = { key: m.key, utc0: m.utc0, rise, set, noon, peak: STYLED.peak, realPeak: peak, checkAt: Date.now() + 6e4 };
   return today;
 }
 
@@ -89,21 +91,27 @@ function styledAzimuth(h) {
 }
 
 // ------------------------------------------------------------------ what the town uses
-const at = (h) => solar(day().utc0 + wrap24(h) * 36e5, place.lat, place.lon);
+// The sun always takes the stylised path (up behind the hill, down into the sea at the same
+// spot); only its timing is real. Today's sunrise and sunset where the visitor is are mapped
+// onto 06:15 and 19:45, the day and the night each stretched or squeezed to fit.
+// With midnight sun or polar night there is no sunrise to time it by: the plain stylised day.
+export function styledHour(h) {
+  h = wrap24(h);
+  const { rise, set } = day();
+  if (!place || rise == null || set == null) return h;
+  const len = wrap24(set - rise) || 24;
+  const t = wrap24(h - rise);
+  return t <= len ? SUNRISE + (t / len) * DAY : SUNSET + ((t - len) / (24 - len)) * (24 - DAY);
+}
 
 /** Sun elevation in degrees at an hour of the day (0..24). */
 export function elevation(h) {
-  return place ? at(h).el : styledElevation(wrap24(h));
+  return styledElevation(wrap24(styledHour(h)));
 }
 
 /** Sun azimuth (radians, direction = [sin, cos] in x/z). Rises behind the hill on the right, sets over the sea on the left. */
 export function azimuth(h) {
-  if (!place) return styledAzimuth(wrap24(h));
-  // east is behind the hill, west is out to sea; south of the equator the sun crosses the
-  // northern sky, so north and south swap to keep its arc over the town
-  let az = at(h).az;
-  if (place.lat < 0) az = wrap24((180 - az) / 15) * 15;
-  return 2.35 - (az - 90) / 180 * 3.05;
+  return styledAzimuth(wrap24(styledHour(h)));
 }
 
 /** Unit vector toward the sun. */

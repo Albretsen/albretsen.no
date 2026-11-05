@@ -91,27 +91,40 @@ function styledAzimuth(h) {
 }
 
 // ------------------------------------------------------------------ what the town uses
-// The sun always takes the stylised path (up behind the hill, down into the sea at the same
-// spot); only its timing is real. Today's sunrise and sunset where the visitor is are mapped
-// onto 06:15 and 19:45, the day and the night each stretched or squeezed to fit.
-// With midnight sun or polar night there is no sunrise to time it by: the plain stylised day.
-export function styledHour(h) {
+// The town lives on its own clock, the "town hour": the stylised day, where the sun always takes
+// the same path (up behind the hill, down into the sea at the same spot) and the townsfolk keep the
+// routines written for it. townHour() turns the visitor's real hour into the town hour, so that
+// today's sunrise and sunset where they are land on 06:15 and 19:45, the day and the night each
+// stretched or squeezed to fit. Sky, light, people, lamps, sound and dialog all run on the town
+// hour; only the clock on the dial shows the real one.
+// With midnight sun or polar night there is no sunrise to time it by: the town hour is the real hour.
+export function townHour(h) {
   h = wrap24(h);
   const { rise, set } = day();
   if (!place || rise == null || set == null) return h;
   const len = wrap24(set - rise) || 24;
   const t = wrap24(h - rise);
-  return t <= len ? SUNRISE + (t / len) * DAY : SUNSET + ((t - len) / (24 - len)) * (24 - DAY);
+  return wrap24(t <= len ? SUNRISE + (t / len) * DAY : SUNSET + ((t - len) / (24 - len)) * (24 - DAY));
 }
 
-/** Sun elevation in degrees at an hour of the day (0..24). */
+/** The real hour for a town hour: the inverse of townHour. */
+export function realHour(th) {
+  th = wrap24(th);
+  const { rise, set } = day();
+  if (!place || rise == null || set == null) return th;
+  const len = wrap24(set - rise) || 24;
+  const t = wrap24(th - SUNRISE);
+  return wrap24(rise + (t <= DAY ? (t / DAY) * len : len + ((t - DAY) / (24 - DAY)) * (24 - len)));
+}
+
+/** Sun elevation in degrees at a town hour (0..24). */
 export function elevation(h) {
-  return styledElevation(wrap24(styledHour(h)));
+  return styledElevation(wrap24(h));
 }
 
-/** Sun azimuth (radians, direction = [sin, cos] in x/z). Rises behind the hill on the right, sets over the sea on the left. */
+/** Sun azimuth at a town hour (radians, direction = [sin, cos] in x/z). Rises behind the hill on the right, sets over the sea on the left. */
 export function azimuth(h) {
-  return styledAzimuth(wrap24(styledHour(h)));
+  return styledAzimuth(wrap24(h));
 }
 
 /** Unit vector toward the sun. */
@@ -124,10 +137,10 @@ export function sunDir(h, out = [0, 0, 0]) {
 /** How dark it is for lights: 0 in daylight, 1 at night. */
 export function nightAmount(h) { return smooth(5, -7, elevation(h)); }
 
+/** The name of a town hour: the day by the clock, the evening by the sky. */
 export function phase(h) {
-  const e = elevation(h), D = day(), h24 = wrap24(h), pm = h24 > D.noon;
-  // the sun is well up: name the day by the clock, the evening by the sky (a low winter sun still has a midday)
-  if (e > Math.min(9, D.peak * 0.6)) return h24 < 11.5 ? 'Morning' : h24 < 14.5 ? 'Midday' : 'Afternoon';
+  const e = elevation(h), h24 = wrap24(h), pm = h24 > STYLED.noon;
+  if (e > 9) return h24 < 11.5 ? 'Morning' : h24 < 14.5 ? 'Midday' : 'Afternoon';
   if (e > 1.5) return pm ? 'Golden hour' : 'Early morning';
   if (e > -2.5) return pm ? 'Sunset' : 'Sunrise';
   if (e > -9) return 'Blue hour';

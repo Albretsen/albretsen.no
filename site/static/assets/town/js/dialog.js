@@ -23,8 +23,6 @@
 // Asgeir ('asgeir') is a townsperson of his own, separate from the builder. His day is in cast.js:
 // café, post office, desk, the bench, a walk, the workshop window, kiosk, railing, a bench, home.
 
-import { day } from './time.js';
-
 export const PHASES = ['dawn', 'morning', 'midday', 'afternoon', 'golden', 'sunset', 'blue', 'night', 'late'];
 
 // Hour boundaries for the stylised day in time.js (sunrise 06:15, sunset 19:45). On a real day the
@@ -40,8 +38,8 @@ function phaseStarts({ rise, set } = {}) {
     [c(14.5, morning, golden), 'afternoon'], [golden, 'golden'], [c(set - 0.25), 'sunset'], [c(set + 0.35), 'blue'], [c(set + 1.15), 'night']];
 }
 
-/** The dialog phase for an hour of the day (0..24, wraps), with today's sun where the visitor is. */
-export function phaseOf(hour, sun = day()) {
+/** The dialog phase for a town hour (0..24, wraps; see townHour in time.js), or for a real hour given that day's sun. */
+export function phaseOf(hour, sun) {
   const h = (((+hour || 0) % 24) + 24) % 24;
   let p = 'late';
   for (const [start, name] of phaseStarts(sun)) if (h >= start) p = name;

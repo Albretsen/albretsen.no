@@ -226,3 +226,14 @@ test('a line stays up for as long as it takes to read calmly', async () => {
   assert.equal(readMs('word '.repeat(200)), MAX);
   assert.ok(replyDelay('Léo waved at me from the railing! With both arms!') >= 1800);
 });
+
+test('the town hour puts today\'s real sunrise and sunset on the stylised 06:15 and 19:45', async () => {
+  const { townHour, realHour, day } = await import('../../site/static/assets/town/js/time.js');
+  setPlace({ lat: 59.91, lon: 10.75, tz: 'Europe/Oslo' });
+  try {
+    const { rise, set } = day();
+    assert.ok(Math.abs(townHour(rise) - 6.25) < 1e-6 && Math.abs(townHour(set) - 19.75) < 1e-6);
+    for (let h = 0; h < 24; h += 0.7) assert.ok(Math.abs(realHour(townHour(h)) - h) < 1e-6, String(h));
+  } finally { setPlace(null); }
+  assert.ok(Math.abs(townHour(19.3) - 19.3) < 1e-9);   // the stylised day is its own town hour
+});

@@ -3,7 +3,7 @@
 // The page paints a still poster first. The clock works straight away; the town loads
 // after first paint and fades in over the poster.
 import { content, dialogUrl, SOUNDS } from './content.js';
-import { elevation, localHour, fmtHour, phase, wrap24, day, setPlace, getPlace } from './time.js';
+import { elevation, localHour, fmtHour, phase, wrap24, day, townHour, realHour, setPlace, getPlace } from './time.js';
 import { createFigures, openSocket } from './figures.js';
 import { readMs, replyDelay } from './pace.js';
 
@@ -66,11 +66,11 @@ function buildDial() {
   grad.replaceChildren();
   for (let h = 0; h <= 24; h += 0.5) {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-    s.setAttribute('offset', (h / 24).toFixed(4)); s.setAttribute('stop-color', bandAt(elevation(h)));
+    s.setAttribute('offset', (h / 24).toFixed(4)); s.setAttribute('stop-color', bandAt(elevation(townHour(h))));
     grad.appendChild(s);
   }
   let d = '';
-  for (let h = 0; h <= 24.001; h += 0.25) d += (h ? 'L' : 'M') + X(h).toFixed(1) + ' ' + Y(elevation(h)).toFixed(1) + ' ';
+  for (let h = 0; h <= 24.001; h += 0.25) d += (h ? 'L' : 'M') + X(h).toFixed(1) + ' ' + Y(elevation(townHour(h))).toFixed(1) + ' ';
   $('dial-arc').setAttribute('d', d);
   const ticks = $('dial-ticks');
   ticks.replaceChildren();
@@ -79,30 +79,29 @@ function buildDial() {
     t.setAttribute('x', X(h) + 6); t.setAttribute('y', 78); t.textContent = String(h).padStart(2, '0');
     ticks.appendChild(t);
   }
-  const { set } = day(), at = (sel) => document.querySelector(`.chips button[data-chip="${sel}"]`);
-  if (set != null) {
-    at('golden')?.setAttribute('data-h', String(wrap24(set - 0.5)));
-    at('blue')?.setAttribute('data-h', String(wrap24(set + 0.5)));
-    at('night')?.setAttribute('data-h', String(Math.max(23.3, set + 1.6) % 24));
+  // the chips name moments of the town's day: jump to the real hour each one falls on today
+  for (const b of document.querySelectorAll('.chips button')) {
+    b.dataset.town ??= b.dataset.h;
+    b.dataset.h = String(realHour(+b.dataset.town));
   }
 }
 buildDial();
 
 function renderClock() {
-  const h = clock.hour, e = elevation(h);
   if (day().key !== dialDay) buildDial();   // past midnight: tomorrow's sun
+  const h = clock.hour, th = townHour(h), e = elevation(th);
   $('clock-time').textContent = fmtHour(h);
-  $('clock-phase').textContent = phase(h);
+  $('clock-phase').textContent = phase(th);
   sunEl.style.left = (X(h) / 480 * 100) + '%';
   sunEl.style.top = (Math.min(80, Y(e)) / 84 * 100) + '%';
   sunEl.classList.toggle('moon', e < -6);
   dial.setAttribute('aria-valuenow', h.toFixed(2));
-  dial.setAttribute('aria-valuetext', `${fmtHour(h)}, ${phase(h).toLowerCase()}`);
+  dial.setAttribute('aria-valuetext', `${fmtHour(h)}, ${phase(th).toLowerCase()}`);
   $('live').setAttribute('aria-pressed', String(clock.live));
   $('live-label').textContent = clock.live ? placeLabel() : `Back to now · ${fmtHour(localHour())}`;
   document.querySelectorAll('.chips button').forEach((b) => b.removeAttribute('aria-current'));
   // around sunset the sea view is the best seat in town: say so
-  const evening = wrap24(h) > day().noon + 1 && e > -5 && e < 14;
+  const evening = th > 14 && e > -5 && e < 14;
   const sea = $('sea');
   if (sea.classList.contains('golden') !== evening) {
     sea.classList.toggle('golden', evening);
@@ -339,8 +338,8 @@ async function boot() {
     return;
   }
   fill.style.width = '100%';
-  T.setHour(clock.hour);
-  T.life.settle(clock.hour);
+  T.setHour(townHour(clock.hour));
+  T.life.settle(townHour(clock.hour));
   wire(T);
   startScreens(T);
   // first frames, then reveal
@@ -405,11 +404,11 @@ async function boot() {
       if (stageW + 'x' + stageH !== sized) { sized = stageW + 'x' + stageH; T.resize(); }
       tickClock(dt);
       T.life.hurry = performance.now() < clock.hurryUntil;
-      T.setHour(clock.hour);
+      T.setHour(townHour(clock.hour));
       T.frame(dt);
       keepStill(now);
       sense(T, now);
-      sound.eng?.update(dt, clock.hour, elevation(clock.hour));
+      sound.eng?.update(dt, townHour(clock.hour), elevation(townHour(clock.hour)));
       updateOverlays(T);
       if (Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) renderClock();
     }
@@ -463,7 +462,7 @@ function sense(T, now) {
   sensedAt = now;
   const lamps = T.lights.lamps;
   for (let i = 0; i < lamps.length; i++) { const l = (lampState[i] ||= { x: lamps[i].x, z: lamps[i].z, on: false }); l.on = lamps[i].sw.target > 0; }
-  senses.update(now / 1000, clock.hour, elevation(clock.hour), T.life.people, lampState, { dance: T.lights.level.dance });
+  senses.update(now / 1000, townHour(clock.hour), elevation(townHour(clock.hour)), T.life.people, lampState, { dance: T.lights.level.dance });
 }
 
 function speechKind(p) {
@@ -484,7 +483,7 @@ function nearbyOf(T, p, r = 4.5) {
 
 /** What p could react to right now (senses.js), most striking first. */
 function cuesOf(T, p) {
-  return senses ? senses.cuesFor(p, performance.now() / 1000, clock.hour, elevation(clock.hour), T.life.people) : [];
+  return senses ? senses.cuesFor(p, performance.now() / 1000, townHour(clock.hour), elevation(townHour(clock.hour)), T.life.people) : [];
 }
 
 /**
@@ -497,7 +496,7 @@ function lineFor(T, p) {
     dialog.ensure(p.id, dialogUrl);
     const nearby = nearbyOf(T, p);
     for (const id of nearby) dialog.ensure(id, dialogUrl);
-    const ctx = { hour: clock.hour, activity: dialog.activityOf(p.act, p.state), nearby, recent: recentLines, cues: cuesOf(T, p) };
+    const ctx = { hour: townHour(clock.hour), activity: dialog.activityOf(p.act, p.state), nearby, recent: recentLines, cues: cuesOf(T, p) };
     let r = null;
     if (p.dog && Math.random() < 0.3) { r = dialog.pickReactive('biscuit', { ...ctx, nearby: [p.id, ...nearby.filter((n) => n !== 'dog')] }); if (r) r.speaker = 'dog'; }
     r ||= dialog.pickReactive(p.id, ctx) || dialog.pick(p.id, ctx);
@@ -751,7 +750,7 @@ function wire(T) {
   // someone got home: their window lights up
   T.life.onLight = (site, person, on, own = false) => {
     if (site.kind === 'away') return;
-    const dark = elevation(clock.hour) < 3;
+    const dark = elevation(townHour(clock.hour)) < 3;
     if (on && !own) site.lightAt = performance.now() + 1100;   // a window of one's own keeps its own timing
     if (dark) senses?.light(performance.now() / 1000 + (on ? 1.1 : 0), site, person, on);
     if (!dark || SHOT) return;

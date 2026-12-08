@@ -96,7 +96,7 @@ function footer(mcp: string) {
   </div>
   <div class="wrap base">
     <nav class="foot-nav" aria-label="Footer">${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}<a href="/llms.txt">llms.txt</a></nav>
-    <p>${site.company} · ${site.location} · on Google Play since ${site.playSince}</p>
+    <p>${site.company} · org. no. ${nbsp(site.orgNumber)} · ${site.location} · on Google Play since ${site.playSince}</p>
     <p class="weight" id="weight" aria-live="off"></p>
   </div>
 </footer>`

@@ -19,6 +19,7 @@ export interface Product {
 export const site = {
   person: 'Asgeir Albretsen',
   company: 'Albretsen AS',
+  orgNumber: '938 702 373', // Brønnøysund, Foretaksregisteret
   domain: 'albretsen.no',
   origin: 'https://albretsen.no',
   email: 'asgeir@albretsen.no',

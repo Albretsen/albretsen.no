@@ -24,7 +24,7 @@ I’d like us to cure aging, by which I mean finding ways to prevent the gradual
 
 ## An hour I could give her later
 
-The philosopher Martin Hägglund makes a stronger case in [Why Mortality Makes Us Free](https://martinhagglund.se/wp-content/uploads/2023/05/1.-Why-Mortality-Makes-Us-Free.pdf). In his account, caring about someone requires that I can lose them. And if I had infinite time at my disposal, what would be at stake in choosing how to spend it?
+There’s an obvious objection here. I can regret having too little time for a particular project and still need a limit on my time for any project to matter. The philosopher Martin Hägglund makes that case in [Why Mortality Makes Us Free](https://martinhagglund.se/wp-content/uploads/2023/05/1.-Why-Mortality-Makes-Us-Free.pdf). In his account, caring about someone requires that I can lose them. And if I had infinite time at my disposal, what would be at stake in choosing how to spend it?
 
 Even if we cured aging, I’d still have no idea how much time I had left. But for the sake of argument, imagine my girlfriend and I both knew we’d live forever.
 
@@ -42,15 +42,11 @@ Other people get to decide what to do with their time too. I could live long eno
 
 One person who disagreed with me on this mentioned knowing several people in their eighties and nineties who’d had enough. I believe them. I also believe someone who tells me they’d dread the prospect of financing another eighty years of life by working for most of it.
 
-I’m less sure I can predict when I’ll have had enough. I can get thoroughly bored with movies. After a break I enjoy them even more. I have no way of knowing whether my curiosity about starting businesses would hold up for a thousand lifetimes, but so far boredom has been a pretty poor guide to what I’ll want to do a year from now.
-
 I’d trust my 90-year-old self over my current self to decide whether I want another year. What gets complicated is that giving somebody more time can come at a cost to somebody else.
 
 In [Death](https://rintintin.colorado.edu/~vancecd/phil150/Nagel.pdf), Thomas Nagel considers what a person loses by dying. He compares John Keats, who died at 24, with Leo Tolstoy, who died at 82. It’s easy to see what Keats missed out on. Tolstoy got to live those extra decades. How do we decide what Tolstoy missed out on?
 
-Suppose a 90-year-old wants another summer with his wife and a surgeon could give him one. If someone younger needs the same operating room that afternoon, we have a difficult decision to make. I can think of good reasons to give the younger patient priority. None of them would make that summer worth any less to the couple.
-
-I expect we’d adapt to longer lives in ways that are hard to predict, right down to when and whether we decide to have children. That expectation gives me very little comfort if I’m the one waiting for the operating room. Anyone arguing for spending public money on extending lives owes the people who might lose out a serious answer.
+Suppose a 90-year-old wants another summer with his wife and a surgeon could give him one. Another patient needs the same operating room and has only minutes to live. I can understand giving that patient priority. I can’t see how the emergency makes that summer worth any less to the couple.
 
 Now imagine there’s no surgery that can help him. We’d probably find it easier to accept his death. He’s 90, after all. I have a hard time seeing how his loss got any smaller when I took away the surgeon’s ability to do anything about it.
 

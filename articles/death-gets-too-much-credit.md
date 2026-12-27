@@ -1,51 +1,69 @@
 ---
-title: "Death gets too much credit"
+title: "If aging were discovered tomorrow, we’d call it a disease"
 slug: "death-gets-too-much-credit"
 date: "2026-12-27"
 tags: ["Philosophy","Aging"]
-excerpt: "If we could stay healthy for 500 years, would anyone suggest cutting it back to 80 to make life more beautiful?"
+excerpt: "I understand why we’ve learned to make peace with death. I have a harder time understanding why we give it credit for the beauty of being alive."
 ---
 
-# Death gets too much credit
+# If aging were discovered tomorrow, we’d call it a disease
 
-People keep telling me death is what makes life beautiful. When a ray of sunshine breaks through the clouds and lights up half a mountain, I think the sun deserves most of the credit.
+Imagine we normally lived for 500 years, most of them in good health. Then doctors discover a condition that starts affecting people in early adulthood. Over the next few decades, their muscles weaken, their bones become more fragile and their bodies get progressively worse at repairing damage. Most of the people affected die before they turn 90.
 
-I see aging as a disease, and I want us to cure it. I’d like to keep the health of a 30-year-old for as long as I can. I could still get hit by a bus. So when someone asks me what I’m going to do with the millionth year of my life, I think they’re putting a lot of faith in my ability to cross the road.
+I think we’d call it a disease. I also think we’d spend an extraordinary amount of money trying to cure it.
 
-What interests me is why anyone thinks the sunshine would look any less beautiful if I had another 500 years to enjoy it.
+Now imagine someone arguing that we should leave it alone because a shorter life would make the time we have more precious.
 
-## The last evening
+I can imagine that argument bringing some comfort to someone who has just been diagnosed. I have a much harder time imagining it persuading anyone to stop looking for a cure.
 
-Say my girlfriend and I are spending a week somewhere we love. On the last evening, I might put my phone away a little earlier, stay out a little later and pay more attention to her across the table.
+What changes if we’ve all had the condition for as long as we can remember?
 
-That’s the best argument I can think of for why an ending makes something more beautiful. I can easily imagine that evening being the best of the trip.
+## What I mean by curing aging
 
-Now imagine she tells me over dinner that we can stay another week.
+I’d like to be 90. I’d also like to have the health of a 30-year-old when I get there.
 
-Has anything about her become less beautiful? Have I suddenly wasted my evening putting my phone away?
+The part of aging I consider a disease is the progressive breakdown of the body. The [World Health Organization describes](https://www.who.int/news-room/fact-sheets/detail/ageing-and-health) how damage accumulates in our cells and molecules over time, gradually reducing our physical and mental capacities, increasing the risk of disease and ultimately leading to death.
 
-Knowing we were leaving helped me notice how much I liked being there. I’d happily take the extra week.
+Whether medicine groups that damage under one diagnosis or divides it among a hundred matters very little to me. I want us to get as good as we can at preventing and repairing it.
 
-Besides, even if we both stopped aging tomorrow, we’d still have a last evening on every trip. We’d still have to decide how to spend it. And I could spend a century learning every language in Europe and still miss what she just said because I was looking at my phone.
+Suppose a treatment lets someone live another ten healthy years by preventing heart disease. I’d be delighted if it worked. Suppose we could give them the same ten years by slowing the underlying damage that makes several diseases more likely. I’d be even more interested in that treatment.
 
-## Wouldn’t I get bored?
+At what point, if we keep getting better at this, do the extra years start taking meaning away from the ones we already have?
 
-The philosopher Bernard Williams makes a good case for this in [The Makropulos Case](https://wmit-pages-prod.s3.amazonaws.com/wp-content/uploads/sites/283/2022/06/12152936/williams.pdf). Given eternity, I might eventually exhaust the ambitions and interests that make me want to get up tomorrow. And if I had to change beyond recognition to keep going, in what sense would that future person still be me?
+## What death can teach us
 
-What I find interesting about getting bored is how often it wears off. Sometimes I lose interest in movies altogether. I take a break, and when I come back I enjoy them even more.
+I think there’s a good reason people say death gives life meaning. Imagine finding out that you have six months left to live. You might change how you spend tomorrow morning. You might even realise you’ve spent the last ten years working towards something you care very little about.
 
-In his reply to Williams, John Martin Fischer makes a case for [repeatable pleasures](https://andrewmbailey.com/jmf/Immortality.pdf). Some things are worth doing again, especially if you do something else in between.
+The philosopher Martin Hägglund takes this idea further in [Why Mortality Makes Us Free](https://martinhagglund.se/wp-content/uploads/2023/05/1.-Why-Mortality-Makes-Us-Free.pdf). He argues that our vulnerability to loss is part of what makes it possible to care about anything at all. Dedicating your life to someone carries weight because you have a limited amount of time to give, and you can lose the person you give it to.
 
-I love sunshine after a long stretch of cloudy weather. I also happen to think a cloudy sky can be gorgeous. That’s a pretty good arrangement.
+I know I’d feel differently watching the sun come through the clouds with my girlfriend if I knew we had only a few months of afternoons left. I’d probably notice things I usually miss. There’s a particular kind of beauty in a moment you desperately want to hold on to.
 
-I have no idea how long that would keep working. Luckily, we don’t have to settle the question of eternity to decide whether another healthy decade would be worth having.
+Suppose it was my diagnosis. A week after that afternoon together, the doctor calls to tell me there’s been a mistake. I’m healthy.
 
-## Why 80?
+What exactly have I lost?
 
-Suppose we naturally stayed healthy for 500 years. Someone proposes introducing a disease that gradually weakens our bodies and kills most of us by 80. Their argument is that we’d appreciate our time more.
+Perhaps some of that intensity. I’ll probably take a few more afternoons for granted. I think that’s a real concession. And yet the very reason the diagnosis hurt so much was that I already loved spending those afternoons with her.
 
-How many of us would vote for it?
+That’s where I part ways with the claim that death gives life its meaning. The prospect of losing something can change how vividly I appreciate it. It doesn’t explain why I wanted to keep it in the first place.
 
-I’d like to learn more languages, live in different countries and build a few more companies. But even if I’d done all of that, I can easily imagine wanting another ordinary evening on the sofa with my girlfriend, watching a movie.
+And even if Hägglund is right that I need to be vulnerable to loss in order to care, curing aging leaves me plenty vulnerable. We could both stay healthy for centuries and still have no guarantee we’ll see each other tomorrow. There’s a considerable distance between needing time to be finite and needing the human body to fall apart at roughly the rate it does today.
 
-As far as I’m concerned, enjoying being alive is reason enough to keep doing it.
+## How much life is enough?
+
+In his essay [Death](https://rintintin.colorado.edu/~vancecd/phil150/Nagel.pdf), Thomas Nagel asks us to consider what death deprives someone of. He points out how differently we regard the deaths of John Keats at 24 and Leo Tolstoy at 82. Keats missed out on decades that Tolstoy got to live. But how do we decide what Tolstoy missed out on? How much should it matter that few people could expect to live much longer?
+
+This is why I keep coming back to those 500 years. In that world, we’d have a very easy time understanding what someone who died at 82 had lost. Here, we say they had a full life. We often mean something quite lovely by that. We’re remembering how much they got to experience.
+
+What we can’t tell from their age is whether they’d had enough.
+
+I can understand someone living with relentless pain welcoming the end of it. I can also imagine someone feeling genuinely finished with life without having to justify that feeling to me. What I find tragic is someone dying who would gladly have stayed, including someone who has made peace with dying because staying was never an option.
+
+We’ve had a very long time to learn how to live with that lack of choice. I suspect some of the wisdom we’ve accumulated about accepting death has gradually become an argument in favour of it.
+
+For my part, I’d love to learn several languages well enough to make friends in them, live in different countries and build more companies. I could fill quite a few extra decades that way. But I’d hate to have to produce a list of sufficiently impressive ambitions to justify wanting those years.
+
+A great deal of what I enjoy about being alive consists of things I’ve already done hundreds of times. I lose interest in movies for a while, take a break and come back to find I enjoy them more than I did before. I love the first ray of sunshine after days of clouds. I can spend a fair amount of those days thinking how gorgeous the clouds look.
+
+Enjoying my life is reason enough for me to want more of it.
+
+If I’m lucky enough to reach 90, I hope I can look back and say I’ve had a full life. I’d like to be able to say it while making plans for the next 30 years.
